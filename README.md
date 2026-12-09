@@ -33,10 +33,10 @@ uv run version
 uv run send --body "Hi There"
 
 # Send email with attachment
-uv run send --body "Hi There" --attach {FILE_NAME}
+uv run send --body "Hi There" --attach {FILE_PATH + FILE_NAME}
 
 Where:
-{FILE_NAME} is the file attached in the email body
+{FILE_PATH + FILE_NAME} is the path file attached in the email body
 ```
 
 **Test**
