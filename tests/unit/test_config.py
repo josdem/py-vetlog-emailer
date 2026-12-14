@@ -31,6 +31,8 @@ def mock_env_vars():
             "EMAIL_TO": "to@email.com",
             "EMAIL_CC": "cc@email.com",
             "EMAIL_SUBJECT": "Vaccines Stock",
+            "DOCTOR_INFO_EN": "Dear Doctor,",
+            "DOCTOR_INFO_ES": "Estimado Médico,"
         },
     ):
         yield
@@ -43,6 +45,8 @@ def test_settings_loads_from_env(mock_env_vars):
     assert settings.EMAIL_TO == "to@email.com"
     assert settings.EMAIL_CC == "cc@email.com"
     assert settings.EMAIL_SUBJECT == "Vaccines Stock"
+    assert settings.DOCTOR_INFO_ES == "Estimado Médico,"
+    assert settings.DOCTOR_INFO_EN == "Dear Doctor,"
 
 
 @pytest.fixture
