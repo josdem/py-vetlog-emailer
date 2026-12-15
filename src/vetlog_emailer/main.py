@@ -73,7 +73,9 @@ def send_email(language: str = "en", attachments=None):
 
 def send_email_cli():
     parser = argparse.ArgumentParser(description="Send an email via the Gmail API.")
-    parser.add_argument("--language", choices=["en", "es"], help="Template language")
+    parser.add_argument(
+        "--language", choices=["en", "es"], default="en", help="Template language"
+    )
     parser.add_argument("--attach", nargs="*", help="File path(s) to attach")
     args = parser.parse_args()
     send_email(language=args.language, attachments=args.attach)

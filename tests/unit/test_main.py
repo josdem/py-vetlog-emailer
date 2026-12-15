@@ -189,3 +189,31 @@ def test_cli_rejects_invalid_template_options(args, monkeypatch):
         main.send_email_cli()
     assert exc.value.code == 2
     send.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    ("language_args", "expected_subject", "body_start"),
+    [
+        ([], "Vaccine Stock Update", "Dear Doctor,"),
+        (["--language", "en"], "Vaccine Stock Update", "Dear Doctor,"),
+        (["--language", "es"], "Actualización de Existencias de Vacunas", "Estimado Médico,"),
+    ],
+)
+def test_cli_language_with_attachment(
+    language_args, expected_subject, body_start, settings, gmail, monkeypatch, tmp_path
+):
+    _, send = gmail
+    send.return_value.execute.return_value = {"id": "fake-id"}
+    report = tmp_path / "stock.txt"
+    report.write_bytes(b"stock=42")
+    monkeypatch.setattr(sys, "argv", ["send", *language_args, "--attach", str(report)])
+
+    main.send_email_cli()
+
+    send.assert_called_once()
+    message = decode(send.call_args.kwargs["body"])
+    assert message["Subject"] == expected_subject
+    assert message.get_body().get_content().startswith(body_start)
+    attachment, = message.iter_attachments()
+    assert attachment.get_filename() == report.name
+    assert attachment.get_payload(decode=True) == report.read_bytes()
