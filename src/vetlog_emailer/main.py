@@ -24,23 +24,9 @@ from . import __project__, __version__
 from .shared.config import get_settings
 from .shared.gmail_client import GmailClient
 from .shared.logger import Logger
+from .shared.template import EmailTemplate
 
 logger = Logger(__name__)
-
-VACCINE_STOCK_BODIES = {
-    "en": (
-        "Dear doctor\n\n"
-        "Please notice the vaccines stock file as attachment and use those "
-        "quantities in case we need to buy vaccines in this month.\n\n"
-        "Let me know if any questions.\nThank you!\nhttps://vetlog.org/"
-    ),
-    "es": (
-        "Estimado médico\n\n"
-        "Favor de considerar las cantidades del archivo adjunto para cualquier "
-        "pedido de vacunas que se necesite durante el mes.\n\n"
-        "Déjanos saber si tienes alguna duda.\n¡Gracias!\nhttps://vetlog.org/"
-    ),
-}
 
 
 def build_message(body, attachments=None):
@@ -88,7 +74,9 @@ def send_email_cli():
     parser = argparse.ArgumentParser(description="Send an email via the Gmail API.")
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--body", help="Email body text")
-    source.add_argument("--template", choices=["vaccine-stock"], help="Email body template")
+    source.add_argument(
+        "--template", choices=["vaccine-stock"], help="Email body template"
+    )
     parser.add_argument("--language", choices=["en", "es"], help="Template language")
     parser.add_argument("--attach", nargs="*", help="File path(s) to attach")
     args = parser.parse_args()
@@ -98,7 +86,7 @@ def send_email_cli():
             parser.error("--template requires --language")
         if not args.attach:
             parser.error("--template vaccine-stock requires --attach")
-        body = VACCINE_STOCK_BODIES[args.language]
+        body = EmailTemplate().get_body(args.language)
     else:
         if args.language:
             parser.error("--language requires --template")

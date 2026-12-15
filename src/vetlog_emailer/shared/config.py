@@ -23,7 +23,7 @@ class Settings(BaseSettings):
     EMAIL_TO: str
     EMAIL_CC: str
     EMAIL_SUBJECT: str
-    DOCTOR_INFO_EN: str
+    DOCTOR_INFO: str
     DOCTOR_INFO_ES: str
 
     model_config = SettingsConfigDict(

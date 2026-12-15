@@ -24,6 +24,7 @@ from googleapiclient.errors import HttpError
 from httplib2 import Response
 
 from vetlog_emailer import main
+from vetlog_emailer.shared import template
 
 
 @pytest.fixture
@@ -32,8 +33,11 @@ def settings(monkeypatch):
         EMAIL_TO="recipient@example.test",
         EMAIL_CC="copy@example.test",
         EMAIL_SUBJECT="Stock report",
+        DOCTOR_INFO="Dear Doctor,",
+        DOCTOR_INFO_ES="Estimado Médico,",
     )
     monkeypatch.setattr(main, "get_settings", lambda: value)
+    monkeypatch.setattr(template, "get_settings", lambda: value)
     return value
 
 
@@ -141,7 +145,7 @@ def test_version_check(monkeypatch):
         (
             "en",
             (
-                "Dear doctor\n\n"
+                "Dear Doctor,\n\n"
                 "Please notice the vaccines stock file as attachment and use those "
                 "quantities in case we need to buy vaccines in this month.\n\n"
                 "Let me know if any questions.\nThank you!\nhttps://vetlog.org/"
@@ -150,7 +154,7 @@ def test_version_check(monkeypatch):
         (
             "es",
             (
-                "Estimado médico\n\n"
+                "Estimado Médico,\n\n"
                 "Favor de considerar las cantidades del archivo adjunto para cualquier "
                 "pedido de vacunas que se necesite durante el mes.\n\n"
                 "Déjanos saber si tienes alguna duda.\n¡Gracias!\nhttps://vetlog.org/"
@@ -158,7 +162,9 @@ def test_version_check(monkeypatch):
         ),
     ],
 )
-def test_cli_vaccine_stock_template(language, expected, settings, gmail, tmp_path, monkeypatch):
+def test_cli_vaccine_stock_template(
+    language, expected, settings, gmail, tmp_path, monkeypatch
+):
     _, send = gmail
     send.return_value.execute.return_value = {"id": "message-test"}
     report = tmp_path / "stock.csv"
@@ -166,7 +172,15 @@ def test_cli_vaccine_stock_template(language, expected, settings, gmail, tmp_pat
     monkeypatch.setattr(
         sys,
         "argv",
-        ["send", "--template", "vaccine-stock", "--language", language, "--attach", str(report)],
+        [
+            "send",
+            "--template",
+            "vaccine-stock",
+            "--language",
+            language,
+            "--attach",
+            str(report),
+        ],
     )
     main.send_email_cli()
     send.assert_called_once()
@@ -185,7 +199,16 @@ def test_cli_vaccine_stock_template(language, expected, settings, gmail, tmp_pat
         ["--template", "vaccine-stock", "--language", "en"],
         ["--template", "vaccine-stock", "--language", "fr", "--attach", "stock.csv"],
         ["--template", "unknown", "--language", "en", "--attach", "stock.csv"],
-        ["--body", "custom", "--template", "vaccine-stock", "--language", "en", "--attach", "stock.csv"],
+        [
+            "--body",
+            "custom",
+            "--template",
+            "vaccine-stock",
+            "--language",
+            "en",
+            "--attach",
+            "stock.csv",
+        ],
         ["--body", "custom", "--language", "es"],
     ],
 )
