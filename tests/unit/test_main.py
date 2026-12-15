@@ -196,7 +196,11 @@ def test_cli_rejects_invalid_template_options(args, monkeypatch):
     [
         ([], "Vaccine Stock Update", "Dear Doctor,"),
         (["--language", "en"], "Vaccine Stock Update", "Dear Doctor,"),
-        (["--language", "es"], "Actualización de Existencias de Vacunas", "Estimado Médico,"),
+        (
+            ["--language", "es"],
+            "Actualización de Existencias de Vacunas",
+            "Estimado Médico,",
+        ),
     ],
 )
 def test_cli_language_with_attachment(
@@ -214,6 +218,6 @@ def test_cli_language_with_attachment(
     message = decode(send.call_args.kwargs["body"])
     assert message["Subject"] == expected_subject
     assert message.get_body().get_content().startswith(body_start)
-    attachment, = message.iter_attachments()
+    (attachment,) = message.iter_attachments()
     assert attachment.get_filename() == report.name
     assert attachment.get_payload(decode=True) == report.read_bytes()
