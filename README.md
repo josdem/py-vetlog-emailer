@@ -1,6 +1,6 @@
 # 🐍 Vetlog Emailer
 <!-- ALL-CONTRIBUTORS-BADGE:START - Do not remove or modify this section -->
-[![All Contributors](https://img.shields.io/badge/all_contributors-4-orange.svg?style=flat-square)](#contributors-)
+[![All Contributors](https://img.shields.io/badge/all_contributors-5-orange.svg?style=flat-square)](#contributors-)
 <!-- ALL-CONTRIBUTORS-BADGE:END -->
 
 **Installation**
@@ -88,6 +88,7 @@ Thanks goes to these wonderful people ([emoji key](https://allcontributors.org/e
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/Sjehd"><img src="https://avatars.githubusercontent.com/u/105240319?v=4&size=100" width="100px" height="100px" alt="Seid"/><br /><sub><b>Seid</b></sub></a><br /><a href="https://github.com/josdem/py-vetlog-emailer/commits?author=Sjehd" title="Code">💻</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/SamDevlab"><img src="https://avatars.githubusercontent.com/u/186682077?v=4&size=100" width="100px" height="100px" alt="Samuel Araújo"/><br /><sub><b>Samuel Araújo</b></sub></a><br /><a href="https://github.com/josdem/py-vetlog-emailer/commits?author=SamDevlab" title="Code">💻</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/Rettorio"><img src="https://avatars.githubusercontent.com/u/155499929?v=4&size=100" width="100px" height="100px" alt="Ardiansyah"/><br /><sub><b>Ardiansyah</b></sub></a><br /><a href="https://github.com/josdem/py-vetlog-emailer/commits?author=Rettorio" title="Code">💻</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/ashenthefox"><img src="https://avatars.githubusercontent.com/u/302695896?v=4&size=100" width="100px" height="100px" alt="AshenTheFox"/><br /><sub><b>AshenTheFox</b></sub></a><br /><a href="https://github.com/josdem/py-vetlog-emailer/commits?author=ashenthefox" title="Code">💻</a></td>
     </tr>
   </tbody>
 </table>
