@@ -32,25 +32,14 @@ uv run version
 **Run**
 
 ```sh
-# Send email 
-uv run send --body "Hi There"
-
 # Send email with attachment
-uv run send --body "Hi There" --attach {FILE_PATH + FILE_NAME}
+uv run send --attach {FILE_PATH + FILE_NAME}
+# Send email with attachment in Spanish
+uv run send --language es --attach {FILE_PATH + FILE_NAME}
 
 Where:
 {FILE_PATH + FILE_NAME} is the path file attached in the email body
 ```
-
-For the built-in vaccine stock message, choose the language explicitly and attach the stock file:
-
-```sh
-uv run send --template vaccine-stock --language en --attach stock.csv
-uv run send --template vaccine-stock --language es --attach stock.csv
-```
-
-The template requires an attachment and a language (`en` or `es`). It is an
-alternative to `--body`, which remains available for custom messages.
 
 **Test**
 
