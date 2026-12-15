@@ -29,15 +29,16 @@ from .shared.template import EmailTemplate
 logger = Logger(__name__)
 
 
-def build_message(body, attachments=None):
+def build_message(language: str = "en", attachments=None):
     """Build a base64url-encoded message payload for the Gmail API."""
     settings = get_settings()
+    template = EmailTemplate()
     msg = EmailMessage()
     msg["To"] = settings.EMAIL_TO
     msg["Cc"] = settings.EMAIL_CC
-    msg["Subject"] = settings.EMAIL_SUBJECT
+    msg["Subject"] = template.get_subject(language)
     msg["From"] = "me"
-    msg.set_content(body)
+    msg.set_content(template.get_body(language))
 
     for path in attachments or []:
         ctype, encoding = mimetypes.guess_type(path)
@@ -56,11 +57,11 @@ def build_message(body, attachments=None):
     return {"raw": raw}
 
 
-def send_email(body, **kwargs):
+def send_email(language: str = "en", attachments=None):
     """Send an email and return the Gmail API response."""
     gmail_client = GmailClient()
     service = gmail_client.get_service()
-    message = build_message(body, **kwargs)
+    message = build_message(language=language, attachments=attachments)
     try:
         sent = service.users().messages().send(userId="me", body=message).execute()
         print(f"Message sent. ID: {sent['id']}")
@@ -72,27 +73,10 @@ def send_email(body, **kwargs):
 
 def send_email_cli():
     parser = argparse.ArgumentParser(description="Send an email via the Gmail API.")
-    source = parser.add_mutually_exclusive_group(required=True)
-    source.add_argument("--body", help="Email body text")
-    source.add_argument(
-        "--template", choices=["vaccine-stock"], help="Email body template"
-    )
     parser.add_argument("--language", choices=["en", "es"], help="Template language")
     parser.add_argument("--attach", nargs="*", help="File path(s) to attach")
     args = parser.parse_args()
-
-    if args.template:
-        if not args.language:
-            parser.error("--template requires --language")
-        if not args.attach:
-            parser.error("--template vaccine-stock requires --attach")
-        body = EmailTemplate().get_body(args.language)
-    else:
-        if args.language:
-            parser.error("--language requires --template")
-        body = args.body
-
-    send_email(body, attachments=args.attach)
+    send_email(language=args.language, attachments=args.attach)
 
 
 def version_check():

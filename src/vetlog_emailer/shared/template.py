@@ -34,3 +34,8 @@ class EmailTemplate:
             "pedido de vacunas que se necesite durante el mes.\n\n"
             "Déjanos saber si tienes alguna duda.\n¡Gracias!\nhttps://vetlog.org/"
         )
+
+    def get_subject(self, language: str = "en") -> str:
+        if language == "en":
+            return "Vaccine Stock Update"
+        return "Actualización de Existencias de Vacunas"

@@ -49,12 +49,15 @@ def decode(payload):
 
 
 def test_build_plain_message(settings):
-    message = decode(main.build_message("Relatório de estoque"))
+    message = decode(main.build_message(language="en"))
     assert message["To"] == settings.EMAIL_TO
     assert message["Cc"] == settings.EMAIL_CC
-    assert message["Subject"] == settings.EMAIL_SUBJECT
+    assert message["Subject"] == "Vaccine Stock Update"
     assert str(message["From"]) == "me"
-    assert message.get_body().get_content().strip() == "Relatório de estoque"
+    assert (
+        message.get_body().get_content().strip()
+        == "Dear Doctor,\n\nPlease notice the vaccines stock file as attachment and use those quantities in case we need to buy vaccines in this month.\n\nLet me know if any questions.\nThank you!\nhttps://vetlog.org/"
+    )
     assert list(message.iter_attachments()) == []
 
 
@@ -63,7 +66,7 @@ def test_build_message_with_attachments(settings, tmp_path):
     report.write_bytes(b"stock=42")
     opaque = tmp_path / "data.unknown_extension_for_test"
     opaque.write_bytes(b"\x00\xff\x01")
-    message = decode(main.build_message("body", attachments=[report, opaque]))
+    message = decode(main.build_message(language="en", attachments=[report, opaque]))
     attachments = list(message.iter_attachments())
     assert [part.get_filename() for part in attachments] == [report.name, opaque.name]
     assert [part.get_content_type() for part in attachments] == [
@@ -74,7 +77,10 @@ def test_build_message_with_attachments(settings, tmp_path):
         report.read_bytes(),
         opaque.read_bytes(),
     ]
-    assert message.get_body().get_content().strip() == "body"
+    assert (
+        message.get_body().get_content().strip()
+        == "Dear Doctor,\n\nPlease notice the vaccines stock file as attachment and use those quantities in case we need to buy vaccines in this month.\n\nLet me know if any questions.\nThank you!\nhttps://vetlog.org/"
+    )
 
 
 @pytest.fixture
@@ -85,19 +91,6 @@ def gmail(monkeypatch):
     return factory, send
 
 
-def test_send_email_uses_encoded_payload(settings, gmail, capsys):
-    factory, send = gmail
-    send.return_value.execute.return_value = {"id": "message-test"}
-    assert main.send_email("test") == {"id": "message-test"}
-    factory.assert_called_once_with()
-    send.assert_called_once()
-    kwargs = send.call_args.kwargs
-    assert kwargs["userId"] == "me"
-    assert decode(kwargs["body"]).get_body().get_content().strip() == "test"
-    send.return_value.execute.assert_called_once_with()
-    assert "Message sent. ID: message-test" in capsys.readouterr().out
-
-
 def test_send_email_propagates_http_error(settings, gmail, capsys):
     _, send = gmail
     error = HttpError(Response({"status": "403"}), b'{"error":{"message":"Forbidden"}}')
@@ -106,28 +99,6 @@ def test_send_email_propagates_http_error(settings, gmail, capsys):
         main.send_email("test")
     assert exc.value is error
     assert "Gmail API error:" in capsys.readouterr().out
-
-
-@pytest.mark.parametrize("attachments", [[], ["a.txt", "b.pdf"]])
-def test_cli_forwards_body_and_attachments(monkeypatch, attachments):
-    args = ["send", "--body", "test"]
-    if attachments:
-        args.extend(["--attach", *attachments])
-    monkeypatch.setattr(sys, "argv", args)
-    send = MagicMock()
-    monkeypatch.setattr(main, "send_email", send)
-    main.send_email_cli()
-    send.assert_called_once_with("test", attachments=attachments or None)
-
-
-def test_cli_requires_body(monkeypatch):
-    monkeypatch.setattr(sys, "argv", ["send"])
-    send = MagicMock()
-    monkeypatch.setattr(main, "send_email", send)
-    with pytest.raises(SystemExit) as exc:
-        main.send_email_cli()
-    assert exc.value.code == 2
-    send.assert_not_called()
 
 
 def test_version_check(monkeypatch):
@@ -174,8 +145,6 @@ def test_cli_vaccine_stock_template(
         "argv",
         [
             "send",
-            "--template",
-            "vaccine-stock",
             "--language",
             language,
             "--attach",

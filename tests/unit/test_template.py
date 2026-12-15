@@ -63,3 +63,17 @@ def test_get_body_injects_configured_doctor_info(monkeypatch):
     email_template = template.EmailTemplate()
     assert email_template.get_body("en").startswith("Hello vet\n\n")
     assert email_template.get_body("es").startswith("Hola vet\n\n")
+
+
+def test_get_subject_returns_expected_subjects(monkeypatch):
+    monkeypatch.setattr(
+        template,
+        "get_settings",
+        lambda: SimpleNamespace(
+            DOCTOR_INFO="Hello vet",
+            DOCTOR_INFO_ES="Hola vet",
+        ),
+    )
+    email_template = template.EmailTemplate()
+    assert email_template.get_subject("en") == "Vaccine Stock Update"
+    assert email_template.get_subject("es") == "Actualización de Existencias de Vacunas"
