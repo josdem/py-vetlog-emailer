@@ -64,7 +64,7 @@ def send_email(language: str = "en", attachments=None):
     message = build_message(language=language, attachments=attachments)
     try:
         sent = service.users().messages().send(userId="me", body=message).execute()
-        print(f"Message sent. ID: {sent['id']}")
+        logger.info(f"Message sent. ID: {sent['id']}")
         return sent
     except HttpError as error:
         print(f"Gmail API error: {error}")
